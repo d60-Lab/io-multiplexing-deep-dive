@@ -66,6 +66,26 @@ start_rss_sampler() {
   eval "$out_var_name=$max_rss_kb"
 }
 
+# 等待端口可用（服务器真正开始监听）
+wait_for_port() {
+  local host_port="$1"
+  local timeout_sec="${2:-20}"
+  local start_ts
+  start_ts=$(date +%s)
+  while true; do
+    # 使用 lsof 或 nc 检测
+    if (command -v lsof >/dev/null 2>&1 && lsof -iTCP@"${host_port}" -sTCP:LISTEN >/dev/null 2>&1) || \
+       (command -v nc >/dev/null 2>&1 && nc -z $(echo "${host_port}" | sed 's/:/ /') >/dev/null 2>&1); then
+      return 0
+    fi
+    if [ $(( $(date +%s) - start_ts )) -ge "$timeout_sec" ]; then
+      echo "端口 ${host_port} 在 ${timeout_sec}s 内未就绪" >&2
+      return 1
+    fi
+    sleep 0.3
+  done
+}
+
 # 根据二进制名称给出实现复杂度与建议（静态映射，用于汇总表）
 complexity_for() {
   case "$1" in
@@ -116,11 +136,23 @@ run_test() {
   } >> "$RESULT_FILE"
 
   # 启动服务器
-  ./target/release/"$binary" --addr 127.0.0.1:"$port" > /dev/null 2>&1 &
+  local server_log="server_${port}_${binary}.log"
+  : > "$server_log"
+
+  # 为 realistic_kqueue 传递模拟参数：1s 延迟 + verbose
+  local server_extra_args=""
+  if [ "$binary" = "realistic_kqueue" ]; then
+    server_extra_args="--delay-ms 1000 --verbose"
+  fi
+
+  ./target/release/"$binary" --addr 127.0.0.1:"$port" $server_extra_args > "$server_log" 2>&1 &
   local server_pid=$!
 
-  # 等待服务器启动
-  sleep 2
+  # 等待服务器启动（避免客户端因端口未就绪而提前退出）
+  if ! wait_for_port "127.0.0.1:$port" 20; then
+    # 兼容无 lsof/nc 或特殊环境，保守等待
+    sleep 2
+  fi
 
   # 启动RSS采样（后台 subshell 中运行，保存 PID 以避免竞争）
   local sampler_tmp="$(mktemp)"
@@ -236,6 +268,21 @@ echo "结果保存在 $RESULT_FILE"
 echo ""
 echo "=== 结果摘要 ==="
 grep -E "(===|平均QPS:|总请求数:)" "$RESULT_FILE" || true
+
+# 如果存在 0 QPS 的行，输出对应服务器日志尾部帮助诊断
+if grep -q ",0," "$SUMMARY_CSV"; then
+  echo ""
+  echo "=== 异常诊断: 以下为 QPS=0 的服务器日志尾部（最多 50 行） ==="
+  while IFS=',' read -r name binary avg_qps total_requests peak_rss_kb; do
+    if [ "$avg_qps" = "0" ]; then
+      log_file=$(ls server_*_"$binary".log 2>/dev/null | head -1 || echo "")
+      if [ -n "$log_file" ]; then
+        echo "--- $name ($binary) | 日志: $log_file ---"
+        tail -n 50 "$log_file"
+      fi
+    fi
+  done < <(tail -n +2 "$SUMMARY_CSV")
+fi
 
 # 自动更新 blog.md 顶部核心性能表格（若更新脚本存在）
 if [ -f "./scripts/update_core_table.py" ]; then
