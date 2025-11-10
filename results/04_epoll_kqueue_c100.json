@@ -1,0 +1,17 @@
+{
+  "server_type": "04_epoll_kqueue",
+  "duration": {
+    "secs": 30,
+    "nanos": 28355208
+  },
+  "total_requests": 4625981,
+  "total_connections": 100,
+  "concurrent_connections": 100,
+  "qps": 154053.75912056514,
+  "latency_p50": 0.085042,
+  "latency_p90": 0.09866599999999999,
+  "latency_p99": 0.116125,
+  "latency_avg": 0.08413350533519269,
+  "latency_max": 8.307792,
+  "failed_requests": 0
+}

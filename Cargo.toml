@@ -1,0 +1,70 @@
+[package]
+name = "io-multiplexing-deep-dive"
+version = "0.1.0"
+edition = "2021"
+
+[lib]
+name = "io_multiplexing"
+path = "src/lib.rs"
+
+# 依赖库
+[dependencies]
+# 基础依赖
+libc = "0.2"
+nix = { version = "0.29", features = ["poll", "socket", "event", "fs"] }
+
+# 异步运行时
+tokio = { version = "1", features = ["full"], optional = true }
+
+# 命令行参数解析
+clap = { version = "4", features = ["derive"] }
+
+# 时间处理
+chrono = "0.4"
+
+# 序列化
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+
+# CPU 信息
+num_cpus = "1.0"
+
+[features]
+default = []
+async-runtime = ["tokio"]
+
+# 01. 阻塞IO模型 (每连接一个线程)
+[[bin]]
+name = "01_blocking"
+path = "src/bin/01_blocking.rs"
+
+# 02. select 多路复用
+[[bin]]
+name = "02_select"
+path = "src/bin/02_select.rs"
+
+# 03. poll 多路复用
+[[bin]]
+name = "03_poll"
+path = "src/bin/03_poll.rs"
+
+# 04. epoll(Linux) / kqueue(macOS)
+[[bin]]
+name = "04_epoll_kqueue"
+path = "src/bin/04_epoll_kqueue.rs"
+
+# 05. Tokio 异步运行时
+[[bin]]
+name = "05_async_tokio"
+path = "src/bin/05_async_tokio.rs"
+required-features = ["async-runtime"]
+
+# 压测客户端
+[[bin]]
+name = "client"
+path = "src/bin/client.rs"
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1

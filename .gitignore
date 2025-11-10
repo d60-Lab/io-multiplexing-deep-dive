@@ -1,32 +1,28 @@
-# If you prefer the allow list template instead of the deny list, see community template:
-# https://github.com/github/gitignore/blob/main/community/Golang/Go.AllowList.gitignore
-#
-# Binaries for programs and plugins
-*.exe
-*.exe~
-*.dll
-*.so
-*.dylib
+# Rust build artifacts
+target/
+Cargo.lock
 
-# Test binary, built with `go test -c`
-*.test
+# Log files
+*.log
 
-# Code coverage profiles and other test artifacts
-*.out
-coverage.*
-*.coverprofile
-profile.cov
+# Test results and temporary files
+*.txt
+!README.txt
+!LICENSE.txt
 
-# Dependency directories (remove the comment below to include it)
-# vendor/
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
 
-# Go workspace file
-go.work
-go.work.sum
+# OS
+.DS_Store
+Thumbs.db
 
-# env file
-.env
+# Benchmark results (keep summary files in results/ directory)
+/rust-io-benchmark/
 
-# Editor/IDE
-# .idea/
-# .vscode/
+# CSV files (optional - remove this line if you want to track CSV results)
+*.csv

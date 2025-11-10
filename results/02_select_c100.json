@@ -1,0 +1,17 @@
+{
+  "server_type": "02_select",
+  "duration": {
+    "secs": 30,
+    "nanos": 24875334
+  },
+  "total_requests": 4371009,
+  "total_connections": 100,
+  "concurrent_connections": 100,
+  "qps": 145579.5886369691,
+  "latency_p50": 0.087667,
+  "latency_p90": 0.12237500000000001,
+  "latency_p99": 0.157709,
+  "latency_avg": 0.08906836218021971,
+  "latency_max": 15.404833,
+  "failed_requests": 0
+}

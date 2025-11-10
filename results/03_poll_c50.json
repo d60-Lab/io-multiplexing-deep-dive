@@ -1,0 +1,17 @@
+{
+  "server_type": "03_poll",
+  "duration": {
+    "secs": 30,
+    "nanos": 25262291
+  },
+  "total_requests": 4636883,
+  "total_connections": 50,
+  "concurrent_connections": 50,
+  "qps": 154432.72252079193,
+  "latency_p50": 0.08558299999999999,
+  "latency_p90": 0.09770799999999999,
+  "latency_p99": 0.11124999999999999,
+  "latency_avg": 0.08397845185677533,
+  "latency_max": 17.960625,
+  "failed_requests": 0
+}

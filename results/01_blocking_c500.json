@@ -1,0 +1,17 @@
+{
+  "server_type": "01_blocking",
+  "duration": {
+    "secs": 30,
+    "nanos": 26750833
+  },
+  "total_requests": 3791463,
+  "total_connections": 500,
+  "concurrent_connections": 500,
+  "qps": 126269.50618423577,
+  "latency_p50": 0.106667,
+  "latency_p90": 0.15620900000000001,
+  "latency_p99": 0.245417,
+  "latency_avg": 0.11048501418898193,
+  "latency_max": 5.252666,
+  "failed_requests": 0
+}

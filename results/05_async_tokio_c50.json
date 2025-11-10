@@ -1,0 +1,17 @@
+{
+  "server_type": "05_async_tokio",
+  "duration": {
+    "secs": 30,
+    "nanos": 25041333
+  },
+  "total_requests": 4943080,
+  "total_connections": 50,
+  "concurrent_connections": 50,
+  "qps": 164631.91324793105,
+  "latency_p50": 0.0765,
+  "latency_p90": 0.097083,
+  "latency_p99": 0.118625,
+  "latency_avg": 0.07855654303855086,
+  "latency_max": 46.186333000000005,
+  "failed_requests": 0
+}
